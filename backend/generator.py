@@ -1,6 +1,7 @@
 import base64
 import os
 import subprocess
+import io
 import tempfile
 from typing import List, Tuple
 from xml.sax.saxutils import escape as xml_escape
@@ -8,6 +9,8 @@ from xml.sax.saxutils import escape as xml_escape
 import cairosvg
 import svgutils
 from PIL import Image
+from pypdf import PdfReader, PdfWriter
+from pypdf.annotations import Link
 from qrcodegen import QrCode
 
 
@@ -242,7 +245,33 @@ def create_pdf(link: str, title: str = "", subtitle: str = "", show_url: bool = 
     {url_element}
 </svg>"""
 
-    return cairosvg.svg2pdf(bytestring=a4_svg.encode('utf-8'))
+    pdf_bytes = cairosvg.svg2pdf(bytestring=a4_svg.encode('utf-8'))
+
+    # cairosvg does not emit link annotations, so add clickable areas afterwards
+    if link_str.lower().startswith(("http://", "https://", "mailto:", "tel:")):
+        link_rects = [(35.0, qr_y, 175.0, qr_y + 140.0)]
+        if show_url:
+            url_y = qr_y + 140 + 16
+            link_rects.append((20.0, url_y - 6.0, 190.0, url_y + 3.0))
+        pdf_bytes = _add_link_annotations(pdf_bytes, link_str, link_rects)
+
+    return pdf_bytes
+
+
+def _add_link_annotations(pdf_bytes: bytes, url: str, rects_mm: List[Tuple[float, float, float, float]]) -> bytes:
+    """Adds clickable URL annotations. Rects are (x1, y1, x2, y2) in mm, origin top-left of the A4 page."""
+    reader = PdfReader(io.BytesIO(pdf_bytes))
+    writer = PdfWriter()
+    writer.append(reader)
+    page = writer.pages[0]
+    pt = 72 / 25.4
+    page_h = float(page.mediabox.height)
+    for x1, y1, x2, y2 in rects_mm:
+        rect = (x1 * pt, page_h - y2 * pt, x2 * pt, page_h - y1 * pt)
+        writer.add_annotation(page_number=0, annotation=Link(rect=rect, url=url, border=[0, 0, 0]))
+    out = io.BytesIO()
+    writer.write(out)
+    return out.getvalue()
 
 
 # Run the main program
