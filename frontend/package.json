@@ -11,28 +11,28 @@
   },
   "private": true,
   "dependencies": {
-    "@angular/animations": "^18.2.14",
-    "@angular/common": "^18.2.14",
-    "@angular/compiler": "^18.2.14",
-    "@angular/core": "^18.2.14",
-    "@angular/forms": "^18.2.14",
-    "@angular/platform-browser": "^18.2.14",
-    "@angular/platform-browser-dynamic": "^18.2.14",
-    "@angular/router": "^18.2.14",
+    "@angular/animations": "^19.2.25",
+    "@angular/common": "^19.2.25",
+    "@angular/compiler": "^19.2.25",
+    "@angular/core": "^19.2.25",
+    "@angular/forms": "^19.2.25",
+    "@angular/platform-browser": "^19.2.25",
+    "@angular/platform-browser-dynamic": "^19.2.25",
+    "@angular/router": "^19.2.25",
     "@ngxs-labs/dispatch-decorator": "^5.0.0",
-    "@ngxs/logger-plugin": "^18.1.6",
-    "@ngxs/router-plugin": "^18.1.6",
-    "@ngxs/store": "^18.1.6",
+    "@ngxs/logger-plugin": "^19.0.0",
+    "@ngxs/router-plugin": "^19.0.0",
+    "@ngxs/store": "^19.0.0",
     "rxjs": "~7.8.1",
     "tslib": "^2.6.2",
     "vcard-creator": "^0.6.0",
-    "zone.js": "~0.14.10"
+    "zone.js": "~0.15.1"
   },
   "devDependencies": {
-    "@angular-devkit/build-angular": "^18.2.21",
-    "@angular/cli": "^18.2.21",
-    "@angular/compiler-cli": "^18.2.14",
-    "@ngxs/devtools-plugin": "^18.1.6",
+    "@angular-devkit/build-angular": "^19.2.27",
+    "@angular/cli": "^19.2.27",
+    "@angular/compiler-cli": "^19.2.25",
+    "@ngxs/devtools-plugin": "^19.0.0",
     "@types/jasmine": "~4.3.6",
     "@types/node": "^20.8.0",
     "husky": "^8.0.3",
@@ -44,6 +44,6 @@
     "karma-jasmine-html-reporter": "~2.1.0",
     "prettier": "^3.0.3",
     "pretty-quick": "^4.0.0",
-    "typescript": "~5.4.5"
+    "typescript": "~5.8.3"
   }
 }

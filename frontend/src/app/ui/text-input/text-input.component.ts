@@ -2,11 +2,10 @@ import { Component, Input } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 
 @Component({
-  selector: 'text-input',
-  templateUrl: './text-input.component.html',
-  styleUrls: ['./text-input.component.scss'],
-  standalone: true,
-  imports: [ReactiveFormsModule],
+    selector: 'text-input',
+    templateUrl: './text-input.component.html',
+    styleUrls: ['./text-input.component.scss'],
+    imports: [ReactiveFormsModule]
 })
 export class TextInputComponent {
   @Input()

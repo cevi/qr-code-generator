@@ -5,9 +5,10 @@ import { BehaviorSubject, combineLatest, debounceTime, distinctUntilChanged, Sub
 import { environment as env } from '../environments/environment';
 
 @Component({
-  selector: 'app-root',
-  templateUrl: './app.component.html',
-  styleUrls: ['./app.component.scss'],
+    selector: 'app-root',
+    templateUrl: './app.component.html',
+    styleUrls: ['./app.component.scss'],
+    standalone: false
 })
 export class AppComponent implements OnInit, OnDestroy {
   png_src: SafeUrl = 'assets/qr_code.png';

@@ -4,8 +4,9 @@ import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { distinctUntilChanged, Subject, takeUntil, tap } from 'rxjs';
 
 @Component({
-  selector: 'qr-code-phone',
-  templateUrl: './phone.component.html',
+    selector: 'qr-code-phone',
+    templateUrl: './phone.component.html',
+    standalone: false
 })
 export class PhoneComponent implements OnInit, OnDestroy {
   form: FormGroup;

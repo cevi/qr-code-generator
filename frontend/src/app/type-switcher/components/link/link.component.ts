@@ -5,9 +5,10 @@ import { distinctUntilChanged, Subject, takeUntil, tap } from 'rxjs';
 import { ShortenerService } from '../../../shortener/shortener.service';
 
 @Component({
-  selector: 'qr-code-link',
-  templateUrl: './link.component.html',
-  styleUrls: ['./link.component.scss'],
+    selector: 'qr-code-link',
+    templateUrl: './link.component.html',
+    styleUrls: ['./link.component.scss'],
+    standalone: false
 })
 export class LinkComponent implements OnInit, OnDestroy {
   form: FormGroup;

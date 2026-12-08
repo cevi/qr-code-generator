@@ -5,8 +5,9 @@ import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { debounceTime, distinctUntilChanged, Subject, takeUntil, tap } from 'rxjs';
 
 @Component({
-  selector: 'qr-code-contact',
-  templateUrl: './contact.component.html',
+    selector: 'qr-code-contact',
+    templateUrl: './contact.component.html',
+    standalone: false
 })
 export class ContactComponent implements OnInit, OnDestroy {
   form: FormGroup;

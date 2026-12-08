@@ -4,9 +4,10 @@ import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { Subject, takeUntil, tap } from 'rxjs';
 
 @Component({
-  selector: 'design-switcher',
-  styleUrls: ['./design-switcher.component.scss'],
-  templateUrl: './design-switcher.component.html',
+    selector: 'design-switcher',
+    styleUrls: ['./design-switcher.component.scss'],
+    templateUrl: './design-switcher.component.html',
+    standalone: false
 })
 export class DesignSwitcherComponent implements OnInit, OnDestroy {
   form: FormGroup;

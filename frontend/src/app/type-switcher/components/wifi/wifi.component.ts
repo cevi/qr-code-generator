@@ -4,8 +4,9 @@ import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { distinctUntilChanged, Subject, takeUntil, tap } from 'rxjs';
 
 @Component({
-  selector: 'qr-code-wifi',
-  templateUrl: './wifi.component.html',
+    selector: 'qr-code-wifi',
+    templateUrl: './wifi.component.html',
+    standalone: false
 })
 export class WifiComponent implements OnInit, OnDestroy {
   form: FormGroup;
