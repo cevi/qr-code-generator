@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ApplicationFacade } from '../../../application-state/application.facade';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { distinctUntilChanged, Subject, takeUntil, tap } from 'rxjs';
@@ -6,6 +6,8 @@ import { distinctUntilChanged, Subject, takeUntil, tap } from 'rxjs';
 @Component({
   selector: 'qr-code-wifi',
   templateUrl: './wifi.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class WifiComponent implements OnInit, OnDestroy {
   form: FormGroup;

@@ -1,28 +1,38 @@
-<form *ngIf="form" [formGroup]="form">
-  <text-input [control]="form.controls['url']" label="Link zur Webseite" placeholder="https://cevi.ch"></text-input>
-  <div class="shortener">
-    <text-input
-      [control]="slugControl"
-      label="Eigener Kurzname (optional)"
-      placeholder="z. B. sommerlager-2027"
-    ></text-input>
-    <p *ngIf="!slugInvalid" class="slug-hint">
-      Ergibt go.cevi.tools/{{ slug || '…' }} – ohne Kurzname wird ein zufälliger Link erstellt.
-    </p>
-    <p *ngIf="slugInvalid" class="slug-hint shorten-error">
-      Erlaubt sind Buchstaben, Ziffern, Binde- und Unterstriche (höchstens 64 Zeichen).
-    </p>
-    <button
-      (click)="shortenUrl()"
-      [disabled]="shortening || url === '' || slugInvalid"
-      class="shorten-button"
-      type="button"
-    >
-      {{ shortening ? 'Link wird gekürzt …' : 'Link kürzen' }}
-    </button>
-    <p *ngIf="shortenedFrom && !shortenError" class="shorten-hint">
-      Gekürzt mit dem Cevi.Tools URL-Shortener. Der QR-Code zeigt jetzt auf den kurzen Link.
-    </p>
-    <p *ngIf="shortenError" class="shorten-error">{{ shortenError }}</p>
-  </div>
-</form>
+@if (form) {
+  <form [formGroup]="form">
+    <text-input [control]="form.controls['url']" label="Link zur Webseite" placeholder="https://cevi.ch"></text-input>
+    <div class="shortener">
+      <text-input
+        [control]="slugControl"
+        label="Eigener Kurzname (optional)"
+        placeholder="z. B. sommerlager-2027"
+      ></text-input>
+      @if (!slugInvalid) {
+        <p class="slug-hint">
+          Ergibt go.cevi.tools/{{ slug || '…' }} – ohne Kurzname wird ein zufälliger Link erstellt.
+        </p>
+      }
+      @if (slugInvalid) {
+        <p class="slug-hint shorten-error">
+          Erlaubt sind Buchstaben, Ziffern, Binde- und Unterstriche (höchstens 64 Zeichen).
+        </p>
+      }
+      <button
+        (click)="shortenUrl()"
+        [disabled]="shortening || url === '' || slugInvalid"
+        class="shorten-button"
+        type="button"
+      >
+        {{ shortening ? 'Link wird gekürzt …' : 'Link kürzen' }}
+      </button>
+      @if (shortenedFrom && !shortenError) {
+        <p class="shorten-hint">
+          Gekürzt mit dem Cevi.Tools URL-Shortener. Der QR-Code zeigt jetzt auf den kurzen Link.
+        </p>
+      }
+      @if (shortenError) {
+        <p class="shorten-error">{{ shortenError }}</p>
+      }
+    </div>
+  </form>
+}
