@@ -1,14 +1,22 @@
 import base64
+import logging
 import os
 import subprocess
+import io
+import re
 import tempfile
-from typing import List, Tuple
+from typing import List, Optional, Tuple
+from urllib.parse import quote
 from xml.sax.saxutils import escape as xml_escape
 
 import cairosvg
 import svgutils
 from PIL import Image
+from pypdf import PdfReader, PdfWriter
+from pypdf.annotations import Link
 from qrcodegen import QrCode
+
+logger = logging.getLogger(__name__)
 
 
 def create_qr_code(link, options=None, save_to_svg_file=False) -> str:
@@ -120,8 +128,13 @@ def to_svg_str(qr: QrCode, border: int = 0, logo_size: int = 8, color_scheme="ce
 
 def _render_text_to_svg_image(text: str, font_desc: str, color: str, center_x: float, center_y: float, max_width_mm: float = 170.0, dpi: int = 300) -> str:
     """Renders text with pango-view to a PNG at 300 DPI, supporting full color emojis, and embeds as SVG <image>."""
+    return _render_text_image(text, font_desc, color, center_x, center_y, max_width_mm, dpi)[0]
+
+
+def _render_text_image(text: str, font_desc: str, color: str, center_x: float, center_y: float, max_width_mm: float = 170.0, dpi: int = 300) -> Tuple[str, float, float]:
+    """Like _render_text_to_svg_image, but also returns the image width and height in mm ("", 0, 0 on failure)."""
     if not text or not text.strip():
-        return ""
+        return "", 0.0, 0.0
 
     with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as tmp:
         tmp_png = tmp.name
@@ -139,13 +152,13 @@ def _render_text_to_svg_image(text: str, font_desc: str, color: str, center_x: f
         ]
         res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         if res.returncode != 0 or not os.path.exists(tmp_png) or os.path.getsize(tmp_png) == 0:
-            return ""
+            return "", 0.0, 0.0
 
         with Image.open(tmp_png) as img:
             w_px, h_px = img.size
 
         if w_px == 0 or h_px == 0:
-            return ""
+            return "", 0.0, 0.0
 
         w_mm = w_px * 25.4 / float(dpi)
         h_mm = h_px * 25.4 / float(dpi)
@@ -161,9 +174,10 @@ def _render_text_to_svg_image(text: str, font_desc: str, color: str, center_x: f
         with open(tmp_png, "rb") as f:
             b64_data = base64.b64encode(f.read()).decode("ascii")
 
-        return f'<image x="{x_mm:.2f}" y="{y_mm:.2f}" width="{w_mm:.2f}" height="{h_mm:.2f}" xlink:href="data:image/png;base64,{b64_data}" />'
+        element = f'<image x="{x_mm:.2f}" y="{y_mm:.2f}" width="{w_mm:.2f}" height="{h_mm:.2f}" xlink:href="data:image/png;base64,{b64_data}" />'
+        return element, w_mm, h_mm
     except Exception:
-        return ""
+        return "", 0.0, 0.0
     finally:
         if os.path.exists(tmp_png):
             try:
@@ -223,10 +237,14 @@ def create_pdf(link: str, title: str = "", subtitle: str = "", show_url: bool = 
         qr_y = 60 if show_url else 78.5
 
     url_element = ""
+    url_y = qr_y + 140 + 16
+    # Clickable area of the URL text as (x1, y1, x2, y2) in mm; the fallback <text> has no measured size.
+    url_rect = (20.0, url_y - 6.0, 190.0, url_y + 3.0)
     if show_url and link_str:
-        url_y = qr_y + 140 + 16
-        url_element = _render_text_to_svg_image(link_str, "Montserrat Medium 9", url_color, 105.0, url_y, max_width_mm=170.0)
-        if not url_element:
+        url_element, url_w, url_h = _render_text_image(link_str, "Montserrat Medium 9", url_color, 105.0, url_y, max_width_mm=170.0)
+        if url_element:
+            url_rect = (105.0 - url_w / 2, url_y - url_h / 2, 105.0 + url_w / 2, url_y + url_h / 2)
+        else:
             url_element = f'<text x="105" y="{url_y}" text-anchor="middle" font-family="Montserrat, \'DejaVu Sans\', Arial, sans-serif" font-size="4.5" font-weight="500" fill="{url_color}">{xml_escape(link_str)}</text>'
 
     a4_svg = f"""<?xml version="1.0" encoding="UTF-8"?>
@@ -242,7 +260,55 @@ def create_pdf(link: str, title: str = "", subtitle: str = "", show_url: bool = 
     {url_element}
 </svg>"""
 
-    return cairosvg.svg2pdf(bytestring=a4_svg.encode('utf-8'))
+    pdf_bytes = cairosvg.svg2pdf(bytestring=a4_svg.encode('utf-8'))
+
+    # cairosvg does not emit link annotations, so add clickable areas afterwards
+    link_uri = _link_uri(link)
+    if link_uri:
+        link_rects = [(35.0, qr_y, 175.0, qr_y + 140.0)]
+        if url_element:
+            link_rects.append(url_rect)
+        try:
+            pdf_bytes = _add_link_annotations(pdf_bytes, link_uri, link_rects)
+        except Exception as error:
+            # The links are an extra: return the PDF without them rather than failing.
+            logger.warning('Could not add link annotations to PDF: ' + str(error))
+
+    return pdf_bytes
+
+
+def _link_uri(link: str) -> Optional[str]:
+    """
+    Returns the ASCII URI to open when the PDF is clicked, or None if the QR content is not a single link.
+    It is derived from the exact text in the QR code, so both lead to the same target.
+    """
+    text = str(link)
+    if not text.lower().startswith(("http://", "https://", "mailto:", "tel:")):
+        return None
+    if text.lower().startswith("tel:"):
+        # Phone numbers from the form may contain spaces; they are visual separators only.
+        text = re.sub(r"\s+", "", text)
+    elif re.search(r"\s", text):
+        # Text that merely starts with a URL (e.g. a sentence) is not a link.
+        return None
+    # PDF /URI must be 7-bit ASCII: percent-encode umlauts etc., keep reserved characters and existing escapes.
+    return quote(text, safe=":/?#[]@!$&'()*+,;=%~")
+
+
+def _add_link_annotations(pdf_bytes: bytes, url: str, rects_mm: List[Tuple[float, float, float, float]]) -> bytes:
+    """Adds clickable URL annotations. Rects are (x1, y1, x2, y2) in mm, origin top-left of the A4 page."""
+    reader = PdfReader(io.BytesIO(pdf_bytes))
+    writer = PdfWriter()
+    writer.append(reader)
+    page = writer.pages[0]
+    pt = 72 / 25.4
+    page_h = float(page.mediabox.height)
+    for x1, y1, x2, y2 in rects_mm:
+        rect = (x1 * pt, page_h - y2 * pt, x2 * pt, page_h - y1 * pt)
+        writer.add_annotation(page_number=0, annotation=Link(rect=rect, url=url, border=[0, 0, 0]))
+    out = io.BytesIO()
+    writer.write(out)
+    return out.getvalue()
 
 
 # Run the main program
