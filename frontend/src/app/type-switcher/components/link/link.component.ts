@@ -1,14 +1,15 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ApplicationFacade } from '../../../application-state/application.facade';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { distinctUntilChanged, Subject, takeUntil, tap } from 'rxjs';
 import { ShortenerService } from '../../../shortener/shortener.service';
 
 @Component({
-    selector: 'qr-code-link',
-    templateUrl: './link.component.html',
-    styleUrls: ['./link.component.scss'],
-    standalone: false
+  selector: 'qr-code-link',
+  templateUrl: './link.component.html',
+  styleUrls: ['./link.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class LinkComponent implements OnInit, OnDestroy {
   form: FormGroup;

@@ -1,13 +1,14 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ApplicationFacade } from '../../../application-state/application.facade';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { Subject, takeUntil, tap } from 'rxjs';
 
 @Component({
-    selector: 'design-switcher',
-    styleUrls: ['./design-switcher.component.scss'],
-    templateUrl: './design-switcher.component.html',
-    standalone: false
+  selector: 'design-switcher',
+  styleUrls: ['./design-switcher.component.scss'],
+  templateUrl: './design-switcher.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class DesignSwitcherComponent implements OnInit, OnDestroy {
   form: FormGroup;

@@ -1,14 +1,15 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { ApplicationFacade } from './application-state/application.facade';
 import { BehaviorSubject, combineLatest, debounceTime, distinctUntilChanged, Subject, takeUntil, tap } from 'rxjs';
 import { environment as env } from '../environments/environment';
 
 @Component({
-    selector: 'app-root',
-    templateUrl: './app.component.html',
-    styleUrls: ['./app.component.scss'],
-    standalone: false
+  selector: 'app-root',
+  templateUrl: './app.component.html',
+  styleUrls: ['./app.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class AppComponent implements OnInit, OnDestroy {
   png_src: SafeUrl = 'assets/qr_code.png';
@@ -224,4 +225,3 @@ export class AppComponent implements OnInit, OnDestroy {
     this.revokeObjectUrls();
   }
 }
-

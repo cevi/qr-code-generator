@@ -1,13 +1,14 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import VCard from 'vcard-creator';
 import { ApplicationFacade } from '../../../application-state/application.facade';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { debounceTime, distinctUntilChanged, Subject, takeUntil, tap } from 'rxjs';
 
 @Component({
-    selector: 'qr-code-contact',
-    templateUrl: './contact.component.html',
-    standalone: false
+  selector: 'qr-code-contact',
+  templateUrl: './contact.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ContactComponent implements OnInit, OnDestroy {
   form: FormGroup;
