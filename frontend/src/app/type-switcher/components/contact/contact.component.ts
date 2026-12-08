@@ -46,11 +46,11 @@ export class ContactComponent implements OnInit, OnDestroy {
   private buildVCard(value: any): void {
     const vcard = new VCard();
     vcard
-      .addName(value.lastName, value.firstName)
-      .addCompany('Cevi')
-      .addEmail(value.mail)
-      .addPhoneNumber(value.phoneNumber, 'PREF')
-      .addAddress('', '', value.street, value.city, '', value.city, 'Switzerland');
+      .addName({ familyName: value.lastName, givenName: value.firstName })
+      .addCompany({ name: 'Cevi' })
+      .addEmail({ address: value.mail })
+      .addPhoneNumber({ number: value.phoneNumber, type: ['pref'] })
+      .addAddress({ street: value.street, locality: value.city, postalCode: value.zip, country: 'Switzerland' });
     this.applicationFacade.setContent(vcard.toString());
   }
 }

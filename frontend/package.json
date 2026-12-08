@@ -25,25 +25,25 @@
     "@ngxs/store": "^22.0.0",
     "rxjs": "~7.8.1",
     "tslib": "^2.6.2",
-    "vcard-creator": "^0.6.0",
-    "zone.js": "~0.15.1"
+    "vcard-creator": "^1.1.0",
+    "zone.js": "^0.16.3"
   },
   "devDependencies": {
     "@angular-devkit/build-angular": "^22.3.0",
     "@angular/cli": "^22.3.0",
     "@angular/compiler-cli": "^22.3.2",
     "@ngxs/devtools-plugin": "^22.0.0",
-    "@types/jasmine": "~4.3.6",
-    "@types/node": "^20.8.0",
-    "husky": "^8.0.3",
+    "@types/jasmine": "^7.0.0",
+    "@types/node": "^24.19.4",
+    "husky": "^9.1.7",
     "istanbul-lib-instrument": "^6.0.3",
-    "jasmine-core": "~5.1.1",
+    "jasmine-core": "^7.0.2",
     "karma": "~6.4.2",
     "karma-chrome-launcher": "~3.2.0",
     "karma-coverage": "~2.2.1",
     "karma-jasmine": "~5.1.0",
-    "karma-jasmine-html-reporter": "~2.1.0",
-    "prettier": "^3.0.3",
+    "karma-jasmine-html-reporter": "^2.3.0",
+    "prettier": "^3.10.2",
     "pretty-quick": "^4.0.0",
     "typescript": "~6.0.3"
   }
